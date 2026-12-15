@@ -188,10 +188,11 @@ function bookingView(){
   <p class="mut" style="text-align:center;font-size:12px;margin:30px 0">Ajifilm Production · Pekanbaru</p></div>`;
   const f0=document.getElementById('bf'); let PK=[];
   const PLIMG={Engagement:['pricelist/engagement-1.jpg','pricelist/engagement-2.jpg']}, cat=g=>g.split(' ')[0];
+  const dpTxt=(c,t)=>c==='Graduation'?'DP Rp200.000 untuk mengunci jadwal':c==='Event'?('DP 30%'+(t?' ('+fmtRp(Math.round(t*0.3/1000)*1000)+')':'')+' untuk mengunci jadwal, pelunasan maksimal hari acara'):'DP untuk mengunci jadwal (info via WhatsApp)';
   const plRender=c=>{ document.querySelectorAll('#plTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
     document.getElementById('plBody').innerHTML=(PLIMG[c]||[]).map(u=>`<img src="${u}" alt="Pricelist ${esc(c)}" loading="lazy" style="width:100%;border-radius:14px;margin-bottom:10px;display:block" onerror="this.remove()">`).join('')
       + PK.filter(p=>cat(p.grp)===c&&p.price).map(p=>`<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow" style="font-size:16px">${esc(p.name)}</b><b style="color:var(--acc)">${p.tier_prices?'mulai ':''}${fmtRp(p.price)}</b></div><ul style="margin:8px 0 10px;padding-left:18px;color:var(--mut);font-size:14px">${(p.features||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.extra_hour_price?`<div class="mut" style="font-size:13px">Jam tambahan +${fmtRp(p.extra_hour_price)}/jam</div>`:''}${(p.addons||[]).map(a=>`<div class="mut" style="font-size:13px">${esc(a.name)} +${fmtRp(a.price)}</div>`).join('')}<button type="button" class="btn sm" data-pick="${esc(p.name)}" style="margin-top:10px">Pilih paket ini</button></div>`).join('')
-      + `<div class="mut" style="font-size:13px;text-align:center;margin-top:6px">Harga belum termasuk transport${PK.some(p=>cat(p.grp)===c&&p.night_price)?' · Sesi malam (mulai 18.00 - 24.00) +Rp75.000':''} · DP Rp200.000 untuk mengunci jadwal</div>`; };
+      + `<div class="mut" style="font-size:13px;text-align:center;margin-top:6px">Harga belum termasuk transport${PK.some(p=>cat(p.grp)===c&&p.night_price)?' · Sesi malam (mulai 18.00 - 24.00) +Rp75.000':''} · ${dpTxt(c)}</div>`; };
   document.getElementById('plBtn').onclick=()=>{ const el=document.getElementById('pl'); el.style.display=el.style.display==='none'?'':'none'; };
   document.getElementById('plTabs').onclick=e=>{ const c=e.target.dataset.c; if(c) plRender(c); };
   document.getElementById('plBody').onclick=e=>{ const n=e.target.dataset.pick; if(!n) return; f0.pkg.value=n; calc(); document.getElementById('pl').style.display='none'; f0.pkg.scrollIntoView({behavior:'smooth',block:'center'}); };
@@ -214,7 +215,7 @@ function bookingView(){
     let total=p.price; if(p.base_persons){ const n=Math.max(+f0.persons.value||0,p.min_persons||1), tp=p.tier_prices||{}; total=tp[n]!=null?tp[n]:(tp[p.base_persons]!=null?tp[p.base_persons]:p.price)+Math.max(n-p.base_persons,0)*p.extra_person_price; }
     const night=!!(st&&hm(st)>=18*60&&p.night_price); if(night) total+=p.night_price;
     total+=xh*(p.extra_hour_price||0)+adds.reduce((s,x)=>s+(+x.dataset.price||0),0);
-    tot.innerHTML=`<b style="font-size:20px">${fmtRp(total)}</b>${night?`<div style="font-size:13px">termasuk sesi malam +${fmtRp(p.night_price)} (mulai 18.00 - 24.00)</div>`:''}<div class="mut" style="font-size:13px">${p.edits?p.edits+' foto edit · ':''}belum termasuk transport</div>${p.night_price&&!night?`<div class="mut" style="font-size:12px">Sesi malam (mulai 18.00 - 24.00) +${fmtRp(p.night_price)}</div>`:''}<div style="font-size:13px;margin-top:6px">DP Rp200.000 untuk mengunci jadwal</div>`; };
+    tot.innerHTML=`<b style="font-size:20px">${fmtRp(total)}</b>${night?`<div style="font-size:13px">termasuk sesi malam +${fmtRp(p.night_price)} (mulai 18.00 - 24.00)</div>`:''}<div class="mut" style="font-size:13px">${p.edits?p.edits+' foto edit · ':''}belum termasuk transport</div>${p.night_price&&!night?`<div class="mut" style="font-size:12px">Sesi malam (mulai 18.00 - 24.00) +${fmtRp(p.night_price)}</div>`:''}<div style="font-size:13px;margin-top:6px">${dpTxt(cat(p.grp),total)}</div>`; };
   f0.addEventListener('change',calc); f0.addEventListener('input',calc);
   document.getElementById('bf').onsubmit = async e => {
     e.preventDefault(); const f=e.target, b=f.querySelector('button'); b.disabled=true;
