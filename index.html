@@ -423,5 +423,63 @@ async function adminBookings(){
 }
 route();
 </script>
+<script>
+/* Ajifilm sound: musik instrumental generatif + klik lembut. Tanpa file audio (dibuat Web Audio API), bebas hak cipta.
+   Musik mulai setelah sentuhan pertama (aturan browser), bisa dimatikan lewat tombol ♪, pilihan disimpan di localStorage. */
+(function(){
+  const KEY='ajf_music', KEYC='ajf_click';
+  let ctx, master, musicBus, rev, playing=false, timer=null, step=0;
+  const musicOn=()=>localStorage.getItem(KEY)!=='0', clickOn=()=>localStorage.getItem(KEYC)!=='0';
+  function init(){
+    if(ctx) return ctx;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination);
+    rev=ctx.createConvolver(); const len=ctx.sampleRate*3.2, ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+    rev.buffer=ir; const wet=ctx.createGain(); wet.gain.value=0.35; rev.connect(wet); wet.connect(master);
+    musicBus=ctx.createGain(); musicBus.gain.value=0; const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+    musicBus.connect(lp); lp.connect(master); lp.connect(rev);
+    return ctx;
+  }
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function note(m,t,dur,vol,bus){ // nada piano elektrik lembut
+    const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o2.type='triangle'; o.frequency.value=hz(m); o2.frequency.value=hz(m)*2; o2.detune.value=4;
+    const g2=ctx.createGain(); g2.gain.value=0.12; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+  }
+  // progresi hangat: Fmaj9 - Em7 - Dm9 - Cmaj7(add9)
+  const CH=[[53,57,60,64,67],[52,55,59,62,67],[50,53,57,60,64],[48,52,55,59,62]];
+  const BEAT=0.62;
+  function tick(){
+    const t=ctx.currentTime+0.08, ch=CH[Math.floor(step/8)%CH.length], s=step%8;
+    if(s===0){ note(ch[0]-12,t,BEAT*8,0.09,musicBus); ch.slice(1,4).forEach((m,i)=>note(m,t+i*0.03,BEAT*6,0.035,musicBus)); }
+    const arp=[1,2,3,4,3,2,4,3]; if(s%2===0||Math.random()<0.35) note(ch[arp[s]]+12,t,BEAT*2.5,0.03+Math.random()*0.015,musicBus);
+    step++;
+  }
+  function startMusic(){ if(playing||!musicOn()) return; init(); ctx.resume(); playing=true;
+    musicBus.gain.cancelScheduledValues(ctx.currentTime); musicBus.gain.setTargetAtTime(0.55,ctx.currentTime,1.5);
+    timer=setInterval(tick,BEAT*1000); tick(); ui(); }
+  function stopMusic(){ if(!playing) return; playing=false; clearInterval(timer); musicBus.gain.setTargetAtTime(0,ctx.currentTime,0.4); ui(); }
+  function click(){ if(!clickOn()) return; init(); ctx.resume(); const t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(1250,t); o.frequency.exponentialRampToValueAtTime(620,t+0.06);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.09,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+0.1);
+    if(navigator.vibrate) try{navigator.vibrate(8)}catch(e){} }
+  let btn;
+  function ui(){ if(btn){ btn.textContent=playing?'♪':'♪̸'; btn.title=playing?'Matikan musik':'Nyalakan musik'; btn.style.opacity=playing?'1':'.55'; } }
+  function mount(){
+    btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-label','Musik');
+    btn.style.cssText='position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff40;background:linear-gradient(135deg,#3b2a22,#7a5236);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 20px #0003';
+    btn.addEventListener('click',e=>{ e.stopPropagation(); if(playing){ localStorage.setItem(KEY,'0'); stopMusic(); } else { localStorage.setItem(KEY,'1'); startMusic(); } });
+    document.body.appendChild(btn); ui();
+    document.addEventListener('pointerdown',e=>{ const el=e.target.closest('button,a,.btn,select,.heart,.chips button,input[type=checkbox],[data-click]'); if(el&&el!==btn) click(); startMusic(); },{capture:true,passive:true});
+    document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend(); else if(playing) ctx.resume(); });
+  }
+  window.AjfSound={startMusic,stopMusic,click};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+})();
+</script>
 </body>
 </html>
