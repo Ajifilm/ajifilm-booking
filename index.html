@@ -132,6 +132,10 @@ h1{font-weight:700;letter-spacing:-.02em}
 @media(max-width:700px){.hero h1{font-size:26px}}
 .pbadge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff}
 .pbadge.disc{background:#b5473a}
+.ptr{display:inline-block;margin-left:6px;animation:ptrBob 1.1s ease-in-out infinite}
+@keyframes ptrBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.ptr{animation:none}}
+.pbadge.promo{background:#2b2520}
 </style>
 </head>
 <body>
@@ -183,7 +187,7 @@ window.addEventListener('hashchange', route);
 function bookingView(){
   $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div>
   <div class="hero" style="padding-top:20px"><div class="eyebrow">Ajifilm Production · Pekanbaru</div><h1>Booking Jadwal Foto &amp; Video</h1><p class="mut">Pilih paket, tentukan tanggal dan jam, lalu kirim. Tim Ajifilm akan mengonfirmasi jadwal Anda lewat WhatsApp.</p></div>
-  <button type="button" class="btn alt full" id="plBtn" style="margin-bottom:14px">Lihat Pricelist &amp; Detail Paket</button>
+  <button type="button" class="btn alt full" id="plBtn" style="margin-bottom:14px">Lihat Pricelist &amp; Detail Paket <span class="ptr" aria-hidden="true">&#8595;</span></button>
   <div id="pl" style="display:none;margin-bottom:16px"><div class="chips" id="plTabs" style="margin-bottom:12px"></div><div id="plBody"></div></div>
   <form id="bf" class="card"><label style="margin-top:0">Nama lengkap</label><input name="name" required maxlength="120" placeholder="Nama Anda">
   <label>Nomor WhatsApp aktif</label><input name="wa" type="tel" required placeholder="08xxxxxxxxxx">
@@ -205,7 +209,7 @@ function bookingView(){
   const dpTxt=(c,t)=>c==='Graduation'?'DP Rp200.000 untuk mengunci jadwal':('DP 30%'+(t?' ('+fmtRp(Math.round(t*0.3/1000)*1000)+')':'')+' untuk mengunci jadwal, pelunasan maksimal hari acara');
   const plRender=c=>{ document.querySelectorAll('#plTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
     document.getElementById('plBody').innerHTML=(PLIMG[c]||[]).map(u=>`<img src="${u}" alt="Pricelist ${esc(c)}" loading="lazy" style="width:100%;border-radius:14px;margin-bottom:10px;display:block" onerror="this.remove()">`).join('')
-      + PK.filter(p=>cat(p.grp)===c&&p.price).map(p=>`<div class="card" style="margin-bottom:10px;position:relative${p.badge?';border:1.5px solid var(--acc)':''}">${p.badge||(p.normal_price>p.price)?`<div style="display:flex;gap:6px;margin-bottom:8px">${p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}${p.normal_price>p.price?`<span class="pbadge disc">Hemat ${Math.round((1-p.price/p.normal_price)*100)}%</span>`:''}</div>`:''}<div class="row"><b class="grow" style="font-size:16px">${esc(p.name)}</b><span style="text-align:right">${p.normal_price>p.price?`<s class="mut" style="font-size:13px;display:block">${fmtRp(p.normal_price)}</s>`:''}<b style="color:var(--acc)">${p.tier_prices?'mulai ':''}${fmtRp(p.price)}</b></span></div><ul style="margin:8px 0 10px;padding-left:18px;color:var(--mut);font-size:14px">${(p.features||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.extra_hour_price?`<div class="mut" style="font-size:13px">Jam tambahan +${fmtRp(p.extra_hour_price)}/jam</div>`:''}${(p.addons||[]).map(a=>`<div class="mut" style="font-size:13px">${esc(a.name)} +${fmtRp(a.price)}</div>`).join('')}<button type="button" class="btn sm" data-pick="${esc(p.name)}" style="margin-top:10px">Pilih paket ini</button></div>`).join('')
+      + PK.filter(p=>cat(p.grp)===c&&p.price).map(p=>`<div class="card" style="margin-bottom:10px;position:relative${p.badge?';border:1.5px solid var(--acc)':''}">${p.badge||(p.normal_price>p.price)?`<div style="display:flex;gap:6px;margin-bottom:8px">${p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}${p.normal_price>p.price?`<span class="pbadge disc">Hemat ${Math.round((1-p.price/p.normal_price)*100)}%</span><span class="pbadge promo">Promo Terbatas</span>`:''}</div>`:''}<div class="row"><b class="grow" style="font-size:16px">${esc(p.name)}</b><span style="text-align:right">${p.normal_price>p.price?`<s class="mut" style="font-size:13px;display:block">${fmtRp(p.normal_price)}</s>`:''}<b style="color:var(--acc)">${p.tier_prices?'mulai ':''}${fmtRp(p.price)}</b></span></div><ul style="margin:8px 0 10px;padding-left:18px;color:var(--mut);font-size:14px">${(p.features||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.extra_hour_price?`<div class="mut" style="font-size:13px">Jam tambahan +${fmtRp(p.extra_hour_price)}/jam</div>`:''}${(p.addons||[]).map(a=>`<div class="mut" style="font-size:13px">${esc(a.name)} +${fmtRp(a.price)}</div>`).join('')}<button type="button" class="btn sm" data-pick="${esc(p.name)}" style="margin-top:10px">Pilih paket ini</button></div>`).join('')
       + `<div class="mut" style="font-size:13px;text-align:center;margin-top:6px">Harga belum termasuk transport${PK.some(p=>cat(p.grp)===c&&p.night_price)?' · Sesi malam (mulai 18.00 - 24.00) +Rp75.000':''} · ${dpTxt(c)}</div>`; };
   document.getElementById('plBtn').onclick=()=>{ const el=document.getElementById('pl'); el.style.display=el.style.display==='none'?'':'none'; };
   document.getElementById('plTabs').onclick=e=>{ const c=e.target.dataset.c; if(c) plRender(c); };
