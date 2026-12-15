@@ -169,9 +169,14 @@ window.addEventListener('hashchange', route);
 function bookingView(){
   $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div>
   <div class="hero" style="padding-top:20px"><h1>Booking Ajifilm</h1><p class="mut">Isi data singkat, tim kami akan menghubungi Anda lewat WhatsApp.</p></div>
+  <button type="button" class="btn alt full" id="plBtn" style="margin-bottom:14px">Lihat Pricelist</button>
+  <div id="pl" style="display:none;margin-bottom:16px"><div class="chips" id="plTabs" style="margin-bottom:12px"></div><div id="plBody"></div></div>
   <form id="bf" class="card"><label style="margin-top:0">Nama</label><input name="name" required maxlength="120">
   <label>Nomor WhatsApp</label><input name="wa" type="tel" required placeholder="08xxxxxxxxxx">
   <label>Paket</label><select name="pkg" required><option value="">Memuat paket…</option></select>
+  <div id="feat"></div>
+  <div id="xw" style="display:none"><label>Jam tambahan</label><select name="xh"></select></div>
+  <div id="adw"></div>
   <div id="pp" style="display:none"><label>Jumlah wisudawan (min. 3)</label><input name="persons" type="number" min="3" max="50" value="3"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Tanggal acara</label><input name="date" type="date"></div><div><label>Jam mulai</label><input name="start" type="time" step="900"></div></div>
   <div id="endw" style="display:none"><label>Jam selesai</label><input name="end" type="time" step="900"></div>
@@ -182,23 +187,39 @@ function bookingView(){
   <button class="btn full" style="margin-top:22px">Kirim Booking</button><div id="bmsg" class="err" style="margin-top:10px"></div></form>
   <p class="mut" style="text-align:center;font-size:12px;margin:30px 0">Ajifilm Production · Pekanbaru</p></div>`;
   const f0=document.getElementById('bf'); let PK=[];
+  const PLIMG={Engagement:['pricelist/engagement-1.jpg','pricelist/engagement-2.jpg']}, cat=g=>g.split(' ')[0];
+  const plRender=c=>{ document.querySelectorAll('#plTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+    document.getElementById('plBody').innerHTML=(PLIMG[c]||[]).map(u=>`<img src="${u}" alt="Pricelist ${esc(c)}" loading="lazy" style="width:100%;border-radius:14px;margin-bottom:10px;display:block" onerror="this.remove()">`).join('')
+      + PK.filter(p=>cat(p.grp)===c&&p.price).map(p=>`<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow" style="font-size:16px">${esc(p.name)}</b><b style="color:var(--acc)">${p.tier_prices?'mulai ':''}${fmtRp(p.price)}</b></div><ul style="margin:8px 0 10px;padding-left:18px;color:var(--mut);font-size:14px">${(p.features||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.extra_hour_price?`<div class="mut" style="font-size:13px">Jam tambahan +${fmtRp(p.extra_hour_price)}/jam</div>`:''}${(p.addons||[]).map(a=>`<div class="mut" style="font-size:13px">${esc(a.name)} +${fmtRp(a.price)}</div>`).join('')}<button type="button" class="btn sm" data-pick="${esc(p.name)}" style="margin-top:10px">Pilih paket ini</button></div>`).join('')
+      + `<div class="mut" style="font-size:13px;text-align:center;margin-top:6px">Harga belum termasuk transport${PK.some(p=>cat(p.grp)===c&&p.night_price)?' · Sesi malam (mulai 18.00 - 24.00) +Rp75.000':''} · DP Rp200.000 untuk mengunci jadwal</div>`; };
+  document.getElementById('plBtn').onclick=()=>{ const el=document.getElementById('pl'); el.style.display=el.style.display==='none'?'':'none'; };
+  document.getElementById('plTabs').onclick=e=>{ const c=e.target.dataset.c; if(c) plRender(c); };
+  document.getElementById('plBody').onclick=e=>{ const n=e.target.dataset.pick; if(!n) return; f0.pkg.value=n; calc(); document.getElementById('pl').style.display='none'; f0.pkg.scrollIntoView({behavior:'smooth',block:'center'}); };
   sb.rpc('list_packages').then(({data})=>{ PK=data||[]; const groups=[...new Set(PK.map(p=>p.grp))];
+    const cats=[...new Set(PK.filter(p=>p.price).map(p=>cat(p.grp)))]; document.getElementById('plTabs').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join(''); if(cats[0]) plRender(cats[0]);
     f0.pkg.innerHTML='<option value="">Pilih paket</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${PK.filter(p=>p.grp===g).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.price?' · '+(p.tier_prices?'mulai ':'')+fmtRp(p.price):''}</option>`).join('')}</optgroup>`).join(''); });
   const hm=s=>{const a=String(s).split(':').map(Number);return a[0]*60+(a[1]||0)}, fT=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+'.'+String(x%60).padStart(2,'0')};
   const calc=()=>{ const p=PK.find(x=>x.name===f0.pkg.value), tot=document.getElementById('tot'), st=f0.start.value;
     document.getElementById('pp').style.display=p&&p.base_persons?'':'none';
+    if(f0.dataset.pk!==(p?p.name:'')){ f0.dataset.pk=p?p.name:'';
+      document.getElementById('feat').innerHTML=p&&p.features?`<ul style="margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:13px">${p.features.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+      document.getElementById('xw').style.display=p&&p.extra_hour_price?'':'none';
+      f0.xh.innerHTML=p&&p.extra_hour_price?[0,1,2,3,4,5,6].map(i=>`<option value="${i}">${i?i+' jam (+'+fmtRp(i*p.extra_hour_price)+')':'Tidak ada'}</option>`).join(''):'';
+      document.getElementById('adw').innerHTML=p&&p.addons?p.addons.map(a=>`<label style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input type="checkbox" name="addon" value="${esc(a.name)}" data-price="${a.price}" style="width:auto;margin-right:8px;vertical-align:-2px">${esc(a.name)} (+${fmtRp(a.price)})</label>`).join(''):''; }
+    const xh=p&&p.extra_hour_price?(+f0.xh.value||0):0, adds=[...f0.querySelectorAll('input[name=addon]:checked')], dur=p&&p.duration_min?p.duration_min+xh*60:0;
     document.getElementById('endw').style.display=p&&!p.duration_min?'':'none';
-    document.getElementById('endi').textContent=p&&p.duration_min?(st?`Sesi ${fT(hm(st))} - ${fT(hm(st)+p.duration_min)} (${p.duration_min} menit)`:`Durasi sesi ${p.duration_min} menit`):'';
+    document.getElementById('endi').textContent=dur?(st?`Sesi ${fT(hm(st))} - ${fT(hm(st)+dur)} (${dur>=120&&dur%60===0?dur/60+' jam':dur+' menit'})`:`Durasi sesi ${dur>=120&&dur%60===0?dur/60+' jam':dur+' menit'}`):'';
     if(!p){ tot.style.display='none'; return; } tot.style.display='block';
     if(!p.price){ tot.innerHTML='Harga akan dikonfirmasi admin Ajifilm lewat WhatsApp.'; return; }
     let total=p.price; if(p.base_persons){ const n=Math.max(+f0.persons.value||0,p.min_persons||1), tp=p.tier_prices||{}; total=tp[n]!=null?tp[n]:(tp[p.base_persons]!=null?tp[p.base_persons]:p.price)+Math.max(n-p.base_persons,0)*p.extra_person_price; }
     const night=!!(st&&hm(st)>=18*60&&p.night_price); if(night) total+=p.night_price;
+    total+=xh*(p.extra_hour_price||0)+adds.reduce((s,x)=>s+(+x.dataset.price||0),0);
     tot.innerHTML=`<b style="font-size:20px">${fmtRp(total)}</b>${night?`<div style="font-size:13px">termasuk sesi malam +${fmtRp(p.night_price)} (mulai 18.00 - 24.00)</div>`:''}<div class="mut" style="font-size:13px">${p.edits?p.edits+' foto edit · ':''}belum termasuk transport</div>${p.night_price&&!night?`<div class="mut" style="font-size:12px">Sesi malam (mulai 18.00 - 24.00) +${fmtRp(p.night_price)}</div>`:''}<div style="font-size:13px;margin-top:6px">DP Rp200.000 untuk mengunci jadwal</div>`; };
   f0.addEventListener('change',calc); f0.addEventListener('input',calc);
   document.getElementById('bf').onsubmit = async e => {
     e.preventDefault(); const f=e.target, b=f.querySelector('button'); b.disabled=true;
     const p=PK.find(x=>x.name===f.pkg.value);
-    const {error} = await sb.rpc('create_booking_v3',{p_name:f.elements['name'].value,p_whatsapp:f.wa.value,p_package:f.pkg.value,p_persons:p&&p.base_persons?(+f.persons.value||null):null,p_date:f.date.value||null,p_start:f.start.value||null,p_end:p&&!p.duration_min&&f.end.value?f.end.value:null,p_location:f.loc.value,p_notes:f.notes.value});
+    const {error} = await sb.rpc('create_booking_v4',{p_name:f.elements['name'].value,p_whatsapp:f.wa.value,p_package:f.pkg.value,p_persons:p&&p.base_persons?(+f.persons.value||null):null,p_date:f.date.value||null,p_start:f.start.value||null,p_end:p&&!p.duration_min&&f.end.value?f.end.value:null,p_location:f.loc.value,p_notes:f.notes.value,p_extra_hours:p&&p.extra_hour_price?(+f.xh.value||0):0,p_addons:[...f.querySelectorAll('input[name=addon]:checked')].map(x=>x.value)});
     if(error){ b.disabled=false; return document.getElementById('bmsg').textContent='Gagal mengirim: '+(error.message||error.code||'koneksi bermasalah')+'. Coba lagi atau hubungi WhatsApp Ajifilm.'; }
     const txt = encodeURIComponent(`Halo Ajifilm, saya ${f.elements['name'].value} baru mengisi booking (${f.pkg.value}${f.date.value?', '+fmtDate(f.date.value):''}${f.start.value?' jam '+fT(hm(f.start.value)):''}).`);
     $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div><div class="hero"><h1>Terima kasih</h1><p class="mut">Booking Anda sudah kami terima. Kami akan menghubungi Anda segera.</p><a class="btn" href="https://wa.me/${AJF.WA_NUMBER}?text=${txt}">Chat WhatsApp Ajifilm</a></div></div>`;
@@ -415,7 +436,7 @@ async function adminBookings(){
   $app.innerHTML = adminTop('b') + `<div class="empty"><span class="spin"></span></div></div>`; bindTop();
   const r=await sb.from('bookings').select('*').order('created_at',{ascending:false});
   const BS=['baru','diproses','selesai','batal'];
-  $app.innerHTML = adminTop('b') + `<h1 style="margin:6px 0 20px">Booking masuk</h1>${(r.data||[]).length?`<div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>Masuk</th><th>Klien</th><th>Layanan / acara</th><th>Status</th><th></th></tr>${r.data.map(b=>`<tr><td style="white-space:nowrap">${esc(fmtDT(b.created_at))}</td><td><b>${esc(b.name)}</b><br><a href="https://wa.me/${esc(String(b.whatsapp).replace(/\D/g,'').replace(/^0/,'62'))}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a></td><td>${esc(b.package||b.service||'')}${b.price?` · <b>${fmtRp(b.price)}</b>`:''}${b.persons?` · ${b.persons} orang`:''}${b.night?' · malam':''}<br><span class="mut">${esc(fmtDate(b.event_date))}${b.start_time?' · '+esc(b.start_time.slice(0,5).replace(':','.'))+(b.end_time?' - '+esc(b.end_time.slice(0,5).replace(':','.')):''):''} ${esc(b.location||'')}</span>${b.notes?`<br><span class="mut">${esc(b.notes)}</span>`:''}</td><td><select data-b="${b.id}" style="width:auto">${BS.map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn alt sm" data-mk="${b.id}">Buat project</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada booking.</div>'}</div>`;
+  $app.innerHTML = adminTop('b') + `<h1 style="margin:6px 0 20px">Booking masuk</h1>${(r.data||[]).length?`<div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>Masuk</th><th>Klien</th><th>Layanan / acara</th><th>Status</th><th></th></tr>${r.data.map(b=>`<tr><td style="white-space:nowrap">${esc(fmtDT(b.created_at))}</td><td><b>${esc(b.name)}</b><br><a href="https://wa.me/${esc(String(b.whatsapp).replace(/\D/g,'').replace(/^0/,'62'))}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a></td><td>${esc(b.package||b.service||'')}${b.price?` · <b>${fmtRp(b.price)}</b>`:''}${b.persons?` · ${b.persons} orang`:''}${b.extra_hours?` · +${b.extra_hours} jam`:''}${b.addons?' · '+esc(b.addons):''}${b.night?' · malam':''}<br><span class="mut">${esc(fmtDate(b.event_date))}${b.start_time?' · '+esc(b.start_time.slice(0,5).replace(':','.'))+(b.end_time?' - '+esc(b.end_time.slice(0,5).replace(':','.')):''):''} ${esc(b.location||'')}</span>${b.notes?`<br><span class="mut">${esc(b.notes)}</span>`:''}</td><td><select data-b="${b.id}" style="width:auto">${BS.map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn alt sm" data-mk="${b.id}">Buat project</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada booking.</div>'}</div>`;
   bindTop(); const map=Object.fromEntries((r.data||[]).map(b=>[b.id,b]));
   $app.onchange=async e=>{ const id=e.target.dataset.b; if(id){ await sb.from('bookings').update({status:e.target.value}).eq('id',id); toast('Status booking diubah'); } };
   $app.onclick=e=>{ const id=e.target.dataset.mk; if(id){ const b=map[id]; newProjectModal({client:b.name,event:b.package||b.service||'',date:b.event_date||'',quota:b.edits||0}); } };
