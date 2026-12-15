@@ -132,7 +132,12 @@ h1{font-weight:700;letter-spacing:-.02em}
 @media(max-width:700px){.hero h1{font-size:26px}}
 .pbadge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff}
 .pbadge.disc{background:#b5473a}
+.serif{font-family:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:600!important;letter-spacing:0!important;font-size:44px!important;line-height:1.05!important;color:#2b2520}
+.serif em{font-style:italic;color:var(--acc)}
+.hero:has(.serif){text-align:center}.hero:has(.serif) p{margin-left:auto;margin-right:auto}
+@media(max-width:700px){.serif{font-size:36px!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app"></div>
@@ -182,7 +187,7 @@ window.addEventListener('hashchange', route);
 /* ---------- booking (publik) ---------- */
 function bookingView(){
   $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div>
-  <div class="hero" style="padding-top:20px"><div class="eyebrow">Ajifilm Production · Pekanbaru</div><h1>Booking Jadwal Foto &amp; Video</h1><p class="mut">Pilih paket, tentukan tanggal dan jam, lalu kirim. Tim Ajifilm akan mengonfirmasi jadwal Anda lewat WhatsApp.</p></div>
+  <div class="hero" style="padding-top:20px"><div class="eyebrow">Booking · Ajifilm Production</div><h1 class="serif">Abadikan Momen <em>Terbaikmu</em></h1><p class="mut">Setiap cerita layak dikenang dengan indah. Pilih paket favoritmu, tentukan tanggal dan jam, lalu kirim. Tim Ajifilm akan segera menyapamu lewat WhatsApp untuk mengunci jadwal.</p></div>
   <button type="button" class="btn alt full" id="plBtn" style="margin-bottom:14px">Lihat Pricelist &amp; Detail Paket</button>
   <div id="pl" style="display:none;margin-bottom:16px"><div class="chips" id="plTabs" style="margin-bottom:12px"></div><div id="plBody"></div></div>
   <form id="bf" class="card"><label style="margin-top:0">Nama lengkap</label><input name="name" required maxlength="120" placeholder="Nama Anda">
