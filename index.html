@@ -122,7 +122,7 @@ const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS = {waiting:'Waiting for Selection', in_progress:'Selection in Progress', submitted:'Selection Submitted', editing:'Editing in Progress', completed:'Completed'};
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.600 0 5.700 3.700 4.200 7.200C19.500 16.400 12 21 12 21z" stroke-linejoin="round"/></svg>';
-const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>PHOTO SELECTION</small></a>';
+const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>BOOKING · EDITING</small></a>';
 let sb = null;
 function toast(msg, ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
 function confirmBox(title, text, okLabel='Ya, lanjut'){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="card"><h2>${esc(title)}</h2><p class="mut">${esc(text)}</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn alt sm" data-x="0">Batal</button><button class="btn sm" data-x="1">${esc(okLabel)}</button></div></div>`; m.onclick=e=>{const x=e.target.dataset.x; if(x!==undefined||e.target===m){m.remove();res(x==='1');}}; document.body.appendChild(m);}); }
@@ -249,7 +249,7 @@ function bindTop(){ document.getElementById('lo').onclick=async()=>{await sb.aut
 async function adminList(){
   $app.innerHTML = adminTop('p') + `<div class="empty"><span class="spin"></span></div></div>`; bindTop();
   const render = async () => {
-    const {data,error} = await sb.from('projects').select('*, photos(count), selections(count)').order('created_at',{ascending:false});
+    const {data,error} = await sb.from('projects').select('*, photos!photos_project_id_fkey(count), selections(count)').order('created_at',{ascending:false});
     const {count:nb} = await sb.from('bookings').select('*',{count:'exact',head:true}).eq('status','baru');
     if(error) return $app.innerHTML = adminTop('p')+`<p class="err">Gagal memuat: ${esc(error.message)}. Pastikan schema.sql sudah dijalankan.</p></div>`;
     const sub = data.filter(p=>p.status==='submitted');
