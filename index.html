@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ajifilm Booking and Editing Service</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1a16;--mut:#8a7f74;--line:#ece5dc;--acc:#8a5a3b;--accd:#3b2a22;--heart:#d2455a;--ok:#4f7a4a;--warn:#a8742a;--bad:#a8473a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.logo{font-weight:300;letter-spacing:.42em;font-size:20px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo b{font-weight:700}
+.logo small{display:block;font-size:9px;letter-spacing:.5em;font-weight:500;color:var(--mut);margin-top:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.narrow{max-width:560px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:12px}
+.btn{background:var(--accd);color:#fff;border:0;border-radius:99px;padding:12px 22px;font-weight:600;cursor:pointer;letter-spacing:.02em;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:#2a1d17}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--acc)}
+.btn.sm{padding:8px 16px;font-size:13px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.full{width:100%}
+label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+h1{font-weight:300;font-size:34px;letter-spacing:.02em;margin:0 0 6px;line-height:1.15}
+h2{font-weight:400;font-size:22px;margin:0 0 14px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:#f1ebe3;color:var(--acc);white-space:nowrap}
+.pill.submitted{background:#e3efdd;color:var(--ok)}.pill.in_progress{background:#f8ecd8;color:var(--warn)}.pill.editing{background:#e8e4f3;color:#5a4a9a}.pill.completed{background:#222;color:#fff}
+.pill.new{background:var(--heart);color:#fff}
+.hero{padding:56px 0 30px;text-align:center}
+.hero h1{font-size:40px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 18px;cursor:pointer}
+.chips button.on{background:var(--accd);color:#fff;border-color:var(--accd)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pcard{cursor:pointer;transition:.15s;display:block;text-decoration:none;color:inherit}
+.pcard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.pcard h3{margin:10px 0 2px;font-weight:500;font-size:18px}
+.bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 18px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 16px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--accd);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}
+.stats div b{display:block;font-size:26px;font-weight:300}.stats div span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+/* galeri: baris rata, foto tampil utuh */
+.gal{display:flex;flex-wrap:wrap;gap:6px}
+.gal::after{content:"";flex-grow:1000}
+.ph{position:relative;flex-grow:var(--g);flex-basis:calc(var(--r)*var(--rh));background:#eee7de;overflow:hidden;cursor:zoom-in;min-width:90px;border-radius:3px}
+.ph::before{content:"";display:block;padding-top:calc(100%/var(--r))}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.ph img.in{opacity:1}
+.ph.sel::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--heart);pointer-events:none}
+.heart{position:absolute;right:8px;bottom:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:transform .12s}
+.heart:active{transform:scale(.88)}
+.heart svg{width:22px;height:22px;fill:none;stroke:#3b2a22;stroke-width:1.8}
+.heart.on{background:var(--heart)}.heart.on svg{fill:#fff;stroke:#fff}
+.fn{position:absolute;left:0;right:0;top:0;padding:6px 8px;font-size:11px;color:#fff;background:linear-gradient(#0008,transparent);opacity:0;transition:.2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph:hover .fn{opacity:1}
+:root{--rh:230px}
+@media(max-width:700px){:root{--rh:150px}.wrap{padding:0 12px}h1{font-size:26px}.hero h1{font-size:30px}}
+/* bar klien */
+.cbar{position:sticky;top:0;z-index:20;background:rgba(250,248,245,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.cbar .in{display:flex;align-items:center;gap:14px;padding:10px 0;justify-content:space-between}
+.counter{display:flex;gap:18px;align-items:center}
+.counter div{text-align:center;line-height:1.1}.counter b{font-size:20px;font-weight:600;display:block}.counter span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.counter .rem b{color:var(--acc)}
+.lock{background:#e3efdd;color:var(--ok);padding:10px 16px;border-radius:12px;margin:14px 0;font-size:14px}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(15,11,9,.96);z-index:50;display:flex;flex-direction:column;touch-action:pan-y}
+.lb .bar2{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#fff;gap:10px}
+.lb .bar2 span{opacity:.75;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .stage{flex:1;display:grid;place-items:center;min-height:0;position:relative}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer}
+.lb .nav.l{left:14px}.lb .nav.r{right:14px}
+.lb .xbtn{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1}
+.lb .foot{display:flex;justify-content:center;padding:14px;gap:12px}
+.lb .heart{position:static;width:56px;height:56px}
+.lb .heart svg{width:28px;height:28px}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(15,11,9,.55);z-index:60;display:grid;place-items:center;padding:20px}
+.modal .card{max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--accd);color:#fff;padding:12px 20px;border-radius:99px;z-index:80;font-size:14px;max-width:92vw;text-align:center;box-shadow:0 8px 30px #0004}
+.up{margin:12px 0;border:1.5px dashed var(--line);border-radius:18px;padding:26px;text-align:center;cursor:pointer;background:var(--card)}
+.up:hover,.up.drag{border-color:var(--acc)}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.err{color:var(--bad);font-size:13px}
+.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}.tbl th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.empty{text-align:center;padding:60px 20px;color:var(--mut)}
+.linkbox{display:flex;gap:8px;align-items:center;background:#f4efe8;border-radius:12px;padding:8px 8px 8px 14px;font-size:13px;word-break:break-all}
+.linkbox span{flex:1}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Isi dua nilai ini dari Supabase > Project Settings > API (Project URL dan anon public key).
+// Kunci "anon" memang aman dipublikasikan; JANGAN pernah memasukkan "service_role" di sini.
+window.AJF = {
+  SUPABASE_URL: "https://wzwicwazlqeqsqbbilox.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_upWeSLyERp8GfFfLU88NjA_ZgvXvJoZ",
+  WA_NUMBER: "6281995052075"   // WhatsApp Business AJIFILM
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+"use strict";
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = {waiting:'Waiting for Selection', in_progress:'Selection in Progress', submitted:'Selection Submitted', editing:'Editing in Progress', completed:'Completed'};
+const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.600 0 5.700 3.700 4.200 7.200C19.500 16.400 12 21 12 21z" stroke-linejoin="round"/></svg>';
+const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>PHOTO SELECTION</small></a>';
+let sb = null;
+function toast(msg, ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+function confirmBox(title, text, okLabel='Ya, lanjut'){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="card"><h2>${esc(title)}</h2><p class="mut">${esc(text)}</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn alt sm" data-x="0">Batal</button><button class="btn sm" data-x="1">${esc(okLabel)}</button></div></div>`; m.onclick=e=>{const x=e.target.dataset.x; if(x!==undefined||e.target===m){m.remove();res(x==='1');}}; document.body.appendChild(m);}); }
+const fmtDate = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '';
+const fmtDT = d => new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const imgUrl = p => `${AJF.SUPABASE_URL}/storage/v1/object/public/photos/${p}`;
+function download(name, blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+const safe = s => String(s).replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'');
+
+/* ---------- router ---------- */
+let cleanup = null;
+function route(){
+  if (cleanup){ cleanup(); cleanup=null; }
+  window.scrollTo(0,0);
+  if(!AJF.SUPABASE_URL || !AJF.SUPABASE_ANON_KEY){ return $app.innerHTML=`<div class="wrap narrow hero"><h1>Konfigurasi belum diisi</h1><p class="mut">Isi SUPABASE_URL dan SUPABASE_ANON_KEY di file config.js, lalu muat ulang.</p></div>`; }
+  if(!sb) sb = supabase.createClient(AJF.SUPABASE_URL, AJF.SUPABASE_ANON_KEY);
+  const h = location.hash.replace(/^#/,'') || '/';
+  let m;
+  if ((m = h.match(/^\/c\/([A-Za-z0-9]{20,})$/))) return clientView(m[1]);
+  if (h.startsWith('/admin')) return adminRoot(h);
+  return bookingView();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- booking (publik) ---------- */
+function bookingView(){
+  $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div>
+  <div class="hero" style="padding-top:20px"><h1>Booking Ajifilm</h1><p class="mut">Isi data singkat, tim kami akan menghubungi Anda lewat WhatsApp.</p></div>
+  <form id="bf" class="card"><label style="margin-top:0">Nama</label><input name="name" required maxlength="120">
+  <label>Nomor WhatsApp</label><input name="wa" type="tel" required placeholder="08xxxxxxxxxx">
+  <label>Layanan</label><select name="service"><option>Graduation / Wisuda</option><option>Wedding</option><option>Event</option><option>Personal / Couple</option><option>Commercial / Brand</option><option>Company Profile</option><option>Lainnya</option></select>
+  <label>Tanggal acara</label><input name="date" type="date">
+  <label>Lokasi</label><input name="loc" maxlength="200">
+  <label>Catatan</label><textarea name="notes" rows="3" maxlength="1000"></textarea>
+  <button class="btn full" style="margin-top:22px">Kirim Booking</button><div id="bmsg" class="err" style="margin-top:10px"></div></form>
+  <p class="mut" style="text-align:center;font-size:12px;margin:30px 0">Ajifilm Production · Pekanbaru</p></div>`;
+  document.getElementById('bf').onsubmit = async e => {
+    e.preventDefault(); const f=e.target, b=f.querySelector('button'); b.disabled=true;
+    const {error} = await sb.rpc('create_booking',{p_name:f.name.value,p_whatsapp:f.wa.value,p_service:f.service.value,p_date:f.date.value||null,p_location:f.loc.value,p_notes:f.notes.value});
+    if(error){ b.disabled=false; return document.getElementById('bmsg').textContent='Gagal mengirim. Periksa data atau coba lagi.'; }
+    const txt = encodeURIComponent(`Halo Ajifilm, saya ${f.name.value} baru mengisi booking (${f.service.value}${f.date.value?', '+fmtDate(f.date.value):''}).`);
+    $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div><div class="hero"><h1>Terima kasih</h1><p class="mut">Booking Anda sudah kami terima. Kami akan menghubungi Anda segera.</p><a class="btn" href="https://wa.me/${AJF.WA_NUMBER}?text=${txt}">Chat WhatsApp Ajifilm</a></div></div>`;
+  };
+}
+
+/* ---------- klien: photo selection ---------- */
+async function clientView(token){
+  $app.innerHTML = `<div class="wrap"><div class="empty"><span class="spin"></span></div></div>`;
+  const {data:P, error} = await sb.rpc('client_get_project',{p_token:token});
+  if(error || !P) return $app.innerHTML = `<div class="wrap narrow hero"><h1>Link tidak valid</h1><p class="mut">Link ini tidak ditemukan. Hubungi Ajifilm untuk mendapatkan link yang benar.</p></div>`;
+  sb.rpc('client_log_open',{p_token:token});
+  const S = {P, items:[], offset:0, done:false, loading:false, filter:'all', lb:-1};
+  const PAGE = 80;
+  const open = () => S.P.open;
+  $app.innerHTML = `<div class="cbar"><div class="wrap in">${LOGO}<div class="counter"><div><b id="cSel">0</b><span>Terpilih</span></div><div><b id="cQuota">0</b><span>Kuota</span></div><div class="rem"><b id="cRem">0</b><span>Sisa</span></div></div><button class="btn sm" id="bSubmit">Submit</button></div></div>
+  <div class="wrap"><div style="padding:26px 0 8px"><div class="mut" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">${esc(P.event_name)}${P.event_date?' · '+esc(fmtDate(P.event_date)):''}</div><h1>${esc(P.client_name)}</h1><p class="mut" style="margin:0">Ketuk ikon hati untuk memilih foto favorit Anda. Ketuk foto untuk memperbesar.</p></div>
+  <div id="lockmsg"></div><div class="tabs" id="ftabs"><button data-f="all" class="on">Semua foto</button><button data-f="sel">Pilihan saya</button></div>
+  <div class="gal" id="gal"></div><div id="more" class="empty"></div></div><div id="lbHost"></div>`;
+  const $ = id => document.getElementById(id);
+  function counters(){ $('cSel').textContent=S.P.selected; $('cQuota').textContent=S.P.quota; $('cRem').textContent=Math.max(S.P.quota-S.P.selected,0);
+    const b=$('bSubmit'); b.style.display=open()?'':'none'; b.disabled=S.P.selected===0;
+    $('lockmsg').innerHTML = open()?'':`<div class="lock">Pilihan Anda sudah dikirim ke Ajifilm pada saat ini. Terima kasih! Jika ingin mengubah pilihan, hubungi kami lewat WhatsApp.</div>`; }
+  const tile = (it,i) => `<div class="ph${it.selected?' sel':''}" data-i="${i}" style="--r:${(it.w/it.h).toFixed(4)};--g:${(it.w/it.h*100).toFixed(1)}"><img loading="lazy" decoding="async" src="${imgUrl(it.path_thumb)}" alt="${esc(it.filename)}" onload="this.classList.add('in')">${open()||it.selected?`<button class="heart${it.selected?' on':''}" data-h="${i}" aria-label="Pilih foto">${HEART}</button>`:''}</div>`;
+  function renderAll(){ $('gal').innerHTML = S.items.map(tile).join(''); more(); }
+  function more(){ const el=$('more'); el.innerHTML = S.done ? (S.items.length? '' : (S.filter==='sel'?'Belum ada foto yang dipilih.':'Belum ada foto di galeri ini.')) : '<span class="spin"></span>'; }
+  async function load(){ if(S.loading||S.done) return; S.loading=true;
+    const {data,error} = await sb.rpc('client_list_photos',{p_token:token,p_offset:S.offset,p_limit:PAGE,p_only_selected:S.filter==='sel'});
+    S.loading=false; if(error){ toast('Gagal memuat foto. Periksa koneksi.'); return; }
+    const start=S.items.length; S.items.push(...data); S.offset+=data.length; if(data.length<PAGE) S.done=true;
+    $('gal').insertAdjacentHTML('beforeend', data.map((it,k)=>tile(it,start+k)).join('')); more(); if(!S.done && document.body.scrollHeight<=innerHeight+200) load(); }
+  const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) load(); },{rootMargin:'1200px'}); io.observe($('more'));
+  cleanup = ()=>{ io.disconnect(); document.removeEventListener('keydown',onKey); document.body.style.overflow=''; };
+  async function toggle(i){
+    const it=S.items[i]; if(!it) return; if(!open()){ return toast('Seleksi sudah dikirim.'); }
+    const want=!it.selected;
+    if(want && S.P.selected>=S.P.quota) return toast('Kuota sudah penuh. Batalkan salah satu pilihan untuk memilih foto lain.', 3800);
+    apply(i,want); S.P.selected += want?1:-1; counters();
+    const {data,error} = await sb.rpc('client_toggle',{p_token:token,p_photo:it.id,p_on:want});
+    if(error){ apply(i,!want); S.P.selected += want?-1:1; counters();
+      const m=error.message||''; toast(m.includes('quota_full')?'Kuota sudah penuh.':m.includes('locked')?'Seleksi sudah dikirim.':'Gagal menyimpan, coba lagi.'); if(m.includes('locked')){S.P.open=false;counters();} return; }
+    S.P.selected=data.selected; counters();
+  }
+  function apply(i,sel){ S.items[i].selected=sel; const el=document.querySelector(`#gal .ph[data-i="${i}"]`); if(el){ el.classList.toggle('sel',sel); const h=el.querySelector('.heart'); if(h) h.classList.toggle('on',sel);} if(S.lb===i) lbRender(); }
+  $('gal').onclick = e => { const h=e.target.closest('[data-h]'); if(h){ e.stopPropagation(); return toggle(+h.dataset.h); } const p=e.target.closest('.ph'); if(p) lbOpen(+p.dataset.i); };
+  $('ftabs').onclick = e => { const f=e.target.dataset.f; if(!f||f===S.filter) return; S.filter=f; [...$('ftabs').children].forEach(b=>b.classList.toggle('on',b.dataset.f===f)); S.items=[];S.offset=0;S.done=false; $('gal').innerHTML=''; more(); load(); };
+  $('bSubmit').onclick = async () => {
+    if(!(await confirmBox('Kirim pilihan?', `Anda memilih ${S.P.selected} dari ${S.P.quota} foto. Setelah dikirim, pilihan tidak dapat diubah kecuali Ajifilm membuka kembali akses.`, 'Ya, kirim'))) return;
+    const b=$('bSubmit'); b.disabled=true;
+    const {error}=await sb.rpc('client_submit',{p_token:token});
+    if(error){ b.disabled=false; return toast('Gagal mengirim, coba lagi.'); }
+    S.P.open=false; S.P.status='submitted'; counters(); renderAll(); toast('Terima kasih! Pilihan Anda sudah terkirim ke Ajifilm.',5000); window.scrollTo(0,0);
+  };
+  /* lightbox */
+  function lbOpen(i){ S.lb=i; document.body.style.overflow='hidden'; lbRender(); }
+  function lbClose(){ S.lb=-1; $('lbHost').innerHTML=''; document.body.style.overflow=''; }
+  function lbRender(){ const it=S.items[S.lb]; if(!it) return;
+    $('lbHost').innerHTML = `<div class="lb"><div class="bar2"><span>${esc(it.filename)} · ${S.lb+1}/${S.items.length}${S.done?'':'+'}</span><button class="xbtn" id="lbx">×</button></div><div class="stage"><img src="${imgUrl(it.path_full)}" alt=""><button class="nav l" id="lbp">‹</button><button class="nav r" id="lbn">›</button></div><div class="foot">${open()||it.selected?`<button class="heart${it.selected?' on':''}" id="lbh">${HEART}</button>`:''}</div></div>`;
+    $('lbx').onclick=lbClose; $('lbp').onclick=()=>lbGo(-1); $('lbn').onclick=()=>lbGo(1); const hb=$('lbh'); if(hb) hb.onclick=()=>toggle(S.lb);
+    const nx=S.items[S.lb+1]; if(nx) new Image().src=imgUrl(nx.path_full);
+    const st=document.querySelector('.lb .stage'); let x0=null; st.ontouchstart=e=>{x0=e.touches[0].clientX}; st.ontouchend=e=>{ if(x0===null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) lbGo(dx<0?1:-1); x0=null; };
+    if(S.lb>=S.items.length-6) load(); }
+  function lbGo(d){ const n=S.lb+d; if(n<0||n>=S.items.length) return; S.lb=n; lbRender(); }
+  function onKey(e){ if(S.lb<0) return; if(e.key==='Escape') lbClose(); else if(e.key==='ArrowRight') lbGo(1); else if(e.key==='ArrowLeft') lbGo(-1); else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(S.lb);} }
+  document.addEventListener('keydown', onKey);
+  counters(); load();
+}
+
+/* ---------- admin ---------- */
+async function adminRoot(h){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session) return adminLogin();
+  const parts = h.split('/').filter(Boolean); // ['admin', ...]
+  if(parts[1]==='p' && parts[2]) return adminProject(parts[2]);
+  if(parts[1]==='bookings') return adminBookings();
+  return adminList();
+}
+function adminLogin(){
+  $app.innerHTML = `<div class="wrap narrow"><div class="hero">${LOGO}<h1 style="margin-top:40px">Masuk Admin</h1></div><form id="lf" class="card"><label style="margin-top:0">Email</label><input name="e" type="email" required autocomplete="username"><label>Password</label><input name="p" type="password" required autocomplete="current-password"><button class="btn full" style="margin-top:22px">Masuk</button><div id="lm" class="err" style="margin-top:10px"></div></form></div>`;
+  document.getElementById('lf').onsubmit = async e => { e.preventDefault(); const {error}=await sb.auth.signInWithPassword({email:e.target.e.value,password:e.target.p.value}); if(error) return document.getElementById('lm').textContent='Email atau password salah.'; route(); };
+}
+const adminTop = (active) => `<div class="wrap"><div class="top">${LOGO}<div class="row"><a class="btn alt sm" href="#/admin" ${active==='p'?'style="background:#f1ebe3"':''}>Project</a><a class="btn alt sm" href="#/admin/bookings" id="bkLink">Booking</a><button class="btn alt sm" id="lo">Keluar</button></div></div>`;
+function bindTop(){ document.getElementById('lo').onclick=async()=>{await sb.auth.signOut(); location.hash='#/admin'; route();}; }
+
+async function adminList(){
+  $app.innerHTML = adminTop('p') + `<div class="empty"><span class="spin"></span></div></div>`; bindTop();
+  const render = async () => {
+    const {data,error} = await sb.from('projects').select('*, photos(count), selections(count)').order('created_at',{ascending:false});
+    const {count:nb} = await sb.from('bookings').select('*',{count:'exact',head:true}).eq('status','baru');
+    if(error) return $app.innerHTML = adminTop('p')+`<p class="err">Gagal memuat: ${esc(error.message)}. Pastikan schema.sql sudah dijalankan.</p></div>`;
+    const sub = data.filter(p=>p.status==='submitted');
+    document.title = (sub.length?`(${sub.length}) `:'')+'Ajifilm Admin';
+    $app.innerHTML = adminTop('p') + `<div class="row" style="margin:6px 0 22px"><h1 class="grow">Project</h1><button class="btn" id="newp">+ Project baru</button></div>
+    ${sub.length?`<div class="lock" style="background:#fdeaee;color:var(--heart)">🔔 ${sub.length} project sudah selesai dipilih klien dan menunggu Anda: ${sub.map(p=>`<a href="#/admin/p/${p.id}">${esc(p.client_name)}</a>`).join(', ')}</div>`:''}
+    ${data.length?`<div class="plist">${data.map(p=>{const tot=p.photos[0].count, sel=p.selections[0].count; return `<a class="card pcard" href="#/admin/p/${p.id}"><div class="row"><span class="pill ${p.status}">${STATUS[p.status]}</span>${p.status==='submitted'?'<span class="pill new">Baru</span>':''}</div><h3>${esc(p.client_name)}</h3><div class="mut">${esc(p.event_name)}${p.event_date?' · '+esc(fmtDate(p.event_date)):''}</div><div class="mut" style="margin-top:8px;font-size:13px">${tot} foto · terpilih ${sel} / ${p.quota}</div><div class="bar"><i style="width:${Math.min(100,sel/p.quota*100)}%"></i></div></a>`}).join('')}</div>`:`<div class="empty">Belum ada project. Klik "Project baru" untuk memulai.</div>`}</div>`;
+    bindTop(); if(nb){ const l=document.getElementById('bkLink'); l.innerHTML+=` <span class="pill new">${nb}</span>`; }
+    document.getElementById('newp').onclick = () => newProjectModal();
+  };
+  await render(); const t=setInterval(()=>{ if(location.hash.replace(/^#/,'').replace(/\/$/,'')==='/admin' && !document.querySelector('.modal')) render(); },30000); cleanup=()=>clearInterval(t);
+}
+function newProjectModal(prefill={}){
+  const m=document.createElement('div'); m.className='modal'; let quota=40;
+  m.innerHTML=`<form class="card" style="max-height:92vh;overflow:auto"><h2>Project baru</h2><label style="margin-top:0">Nama klien</label><input name="c" required value="${esc(prefill.client||'')}"><label>Nama acara</label><input name="e" required value="${esc(prefill.event||'')}"><label>Tanggal acara</label><input name="d" type="date" value="${esc(prefill.date||'')}"><label>Kuota foto</label><div class="chips" id="q"><button type="button" data-q="30">30</button><button type="button" data-q="40" class="on">40</button><button type="button" data-q="50">50</button><button type="button" data-q="c">Custom</button></div><input id="qc" type="number" min="1" max="5000" placeholder="Jumlah custom" style="display:none;margin-top:8px"><div class="row" style="justify-content:flex-end;margin-top:22px"><button type="button" class="btn alt sm" id="cx">Batal</button><button class="btn sm">Buat project</button></div><div class="err" id="em"></div></form>`;
+  document.body.appendChild(m); const $=s=>m.querySelector(s);
+  $('#q').onclick=e=>{const q=e.target.dataset.q; if(!q)return; [...$('#q').children].forEach(b=>b.classList.toggle('on',b===e.target)); $('#qc').style.display=q==='c'?'block':'none'; quota=q==='c'?null:+q; if(q==='c')$('#qc').focus();};
+  $('#cx').onclick=()=>m.remove();
+  m.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const q=quota??parseInt($('#qc').value); if(!q||q<1) return $('#em').textContent='Isi jumlah kuota.';
+    const f=e.target; const {data,error}=await sb.from('projects').insert({client_name:f.c.value.trim(),event_name:f.e.value.trim(),event_date:f.d.value||null,quota:q}).select().single();
+    if(error) return $('#em').textContent=error.message; m.remove(); location.hash='#/admin/p/'+data.id; };
+}
+
+async function adminProject(id){
+  $app.innerHTML = adminTop('p') + `<div class="empty"><span class="spin"></span></div></div>`; bindTop();
+  const S={tab:'sel', all:[], allDone:false, selIds:new Set(), sel:[]};
+  const link = t => `${location.origin}${location.pathname}#/c/${t}`;
+  let P;
+  async function loadP(){ const r=await sb.from('projects').select('*').eq('id',id).single(); if(r.error||!r.data){ $app.innerHTML=adminTop('p')+'<p class="err">Project tidak ditemukan.</p></div>'; bindTop(); return false;} P=r.data;
+    const s=await sb.from('selections').select('photo_id, selected_at, photos(id,filename,path_full,path_thumb,w,h)').eq('project_id',id).order('selected_at'); S.sel=(s.data||[]).map(x=>({...x.photos,selected_at:x.selected_at})).sort((a,b)=>a.filename.localeCompare(b.filename,undefined,{numeric:true})); S.selIds=new Set(S.sel.map(x=>x.id));
+    const c=await sb.from('photos').select('*',{count:'exact',head:true}).eq('project_id',id); S.total=c.count||0; return true; }
+  async function loadAll(more){ if(S.allLoading) return; S.allLoading=true; const from=S.all.length; const r=await sb.from('photos').select('*').eq('project_id',id).order('filename').range(from,from+199); S.allLoading=false; const d=r.data||[]; S.all.push(...d); if(d.length<200) S.allDone=true; }
+  const tile=(it,i,list)=>`<div class="ph${S.selIds.has(it.id)?' sel':''}" data-i="${i}" data-l="${list}" style="--r:${(it.w/it.h).toFixed(4)};--g:${(it.w/it.h*100).toFixed(1)}"><img loading="lazy" src="${imgUrl(it.path_thumb)}" alt="" onload="this.classList.add('in')"><div class="fn">${esc(it.filename)}</div></div>`;
+  function draw(){
+    const url=link(P.token), wa=`https://wa.me/?text=${encodeURIComponent(`Halo ${P.client_name}, berikut link untuk memilih foto ${P.event_name} (maksimal ${P.quota} foto): ${url}`)}`;
+    $app.innerHTML = adminTop('p') + `<a href="#/admin" class="mut" style="text-decoration:none">← Semua project</a>
+    <div class="row" style="margin:10px 0"><div class="grow"><div class="mut" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">${esc(P.event_name)}${P.event_date?' · '+esc(fmtDate(P.event_date)):''}</div><h1>${esc(P.client_name)}</h1></div><span class="pill ${P.status}">${STATUS[P.status]}</span></div>
+    ${P.status==='submitted'?`<div class="lock" style="background:#fdeaee;color:var(--heart)">🔔 Klien sudah submit pilihan${P.submitted_at?' pada '+esc(fmtDT(P.submitted_at)):''}.</div>`:''}
+    <div class="stats"><div><b>${S.total}</b><span>Total foto</span></div><div><b>${P.quota}</b><span>Kuota</span></div><div><b>${S.sel.length}</b><span>Terpilih</span></div><div><b>${Math.max(P.quota-S.sel.length,0)}</b><span>Sisa</span></div></div>
+    <div class="card"><div class="row"><div class="grow" style="min-width:240px"><div class="mut" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Link klien</div><div class="linkbox"><span>${esc(url)}</span><button class="btn sm" id="cp">Salin</button></div></div>
+    <a class="btn alt sm" href="${wa}" target="_blank" rel="noopener">Kirim via WhatsApp</a></div>
+    <div class="row" style="margin-top:16px"><label style="margin:0">Status</label><select id="st" style="width:auto">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===P.status?' selected':''}>${v}</option>`).join('')}</select>
+    <label style="margin:0 0 0 12px">Kuota</label><input id="qi" type="number" min="1" value="${P.quota}" style="width:90px"><button class="btn alt sm" id="qs">Simpan</button>
+    <span class="grow"></span>${P.selection_open?'<span class="mut">Akses seleksi: terbuka</span>':'<button class="btn alt sm" id="ro">Buka kembali akses seleksi</button>'}</div></div>
+    <div class="tabs" id="tb"><button data-t="sel" class="${S.tab==='sel'?'on':''}">Foto terpilih (${S.sel.length})</button><button data-t="all" class="${S.tab==='all'?'on':''}">Semua foto (${S.total})</button><button data-t="up" class="${S.tab==='up'?'on':''}">Upload</button><button data-t="log" class="${S.tab==='log'?'on':''}">Aktivitas</button><button data-t="set" class="${S.tab==='set'?'on':''}">Lainnya</button></div><div id="tc"></div></div><div id="lbHost"></div>`;
+    bindTop();
+    const $=s=>document.getElementById(s);
+    $('cp').onclick=()=>{navigator.clipboard.writeText(url).then(()=>toast('Link disalin'),()=>prompt('Salin link:',url));};
+    $('st').onchange=async e=>{ const {error}=await sb.from('projects').update({status:e.target.value}).eq('id',id); if(error) return toast('Gagal: '+error.message); await sb.from('activity').insert({project_id:id,kind:'status',info:STATUS[e.target.value]}); P.status=e.target.value; toast('Status diubah'); draw(); };
+    $('qs').onclick=async()=>{ const q=parseInt($('qi').value); if(!q||q<1) return; const {error}=await sb.from('projects').update({quota:q}).eq('id',id); if(error) return toast(error.message); P.quota=q; toast('Kuota disimpan'); draw(); };
+    const ro=$('ro'); if(ro) ro.onclick=async()=>{ if(!(await confirmBox('Buka kembali akses seleksi?','Klien bisa mengubah pilihannya lagi lewat link yang sama.','Buka akses'))) return; await sb.from('projects').update({selection_open:true,status:'in_progress'}).eq('id',id); await sb.from('activity').insert({project_id:id,kind:'reopen'}); P.selection_open=true; P.status='in_progress'; toast('Akses dibuka kembali'); draw(); };
+    $('tb').onclick=e=>{const t=e.target.dataset.t; if(t){S.tab=t; draw();}};
+    tab();
+  }
+  async function tab(){
+    const tc=document.getElementById('tc');
+    if(S.tab==='sel'){
+      tc.innerHTML = S.sel.length? `<div class="row" style="margin-bottom:14px"><button class="btn sm" id="dz">Unduh ZIP foto pilihan</button><button class="btn alt sm" id="dt">Unduh daftar nama file (.txt)</button><button class="btn alt sm" id="dc">Unduh .csv</button><button class="btn alt sm" id="cl">Salin daftar nama</button></div><div id="zp"></div><div class="gal">${S.sel.map((it,i)=>tile(it,i,'sel')).join('')}</div><p class="mut" style="font-size:12px">Nama file persis sama dengan file asli yang diupload. ZIP berisi versi web (maks 2400px) dengan nama file asli; gunakan daftar nama untuk mengambil file RAW/original dari arsip Anda.</p>` : `<div class="empty">Klien belum memilih foto.</div>`;
+      if(S.sel.length){ const names=S.sel.map(x=>x.filename), base=safe(P.client_name+'_'+P.event_name);
+        document.getElementById('dt').onclick=()=>download(base+'_pilihan.txt',new Blob([names.join('\n')+'\n'],{type:'text/plain'}));
+        document.getElementById('dc').onclick=()=>download(base+'_pilihan.csv',new Blob(['﻿no,nama_file\n'+names.map((n,i)=>`${i+1},"${n.replace(/"/g,'""')}"`).join('\n')],{type:'text/csv'}));
+        document.getElementById('cl').onclick=()=>navigator.clipboard.writeText(names.join('\n')).then(()=>toast('Daftar disalin'));
+        document.getElementById('dz').onclick=async()=>{ const b=document.getElementById('dz'); b.disabled=true; const zp=document.getElementById('zp'); const zip=new JSZip(); let n=0;
+          zp.innerHTML='<div class="prog"><i></i></div><div class="mut" id="zt"></div>'; const bar=zp.querySelector('i');
+          try{ for(const it of S.sel){ const r=await fetch(imgUrl(it.path_full)); if(!r.ok) throw new Error('gagal unduh '+it.filename); zip.file(it.filename, await r.blob()); n++; bar.style.width=(n/S.sel.length*100)+'%'; document.getElementById('zt').textContent=`Mengambil ${n}/${S.sel.length}`; }
+            document.getElementById('zt').textContent='Membuat ZIP…'; const blob=await zip.generateAsync({type:'blob',compression:'STORE'}); download(base+'_pilihan.zip',blob); zp.innerHTML=''; }
+          catch(err){ zp.innerHTML=`<div class="err">${esc(err.message)}</div>`; } b.disabled=false; };
+      }
+    } else if(S.tab==='all'){
+      if(!S.all.length && !S.allDone) await loadAll();
+      tc.innerHTML = S.total? `<div class="gal" id="ag">${S.all.map((it,i)=>tile(it,i,'all')).join('')}</div><div id="am" class="empty"></div>` : `<div class="empty">Belum ada foto. Buka tab Upload.</div>`;
+      const am=document.getElementById('am'); if(am){ const upd=()=>{ am.innerHTML=S.allDone?'':'<button class="btn alt" id="lm">Muat lebih banyak</button>'; const b=document.getElementById('lm'); if(b) b.onclick=async()=>{ b.disabled=true; const from=S.all.length; await loadAll(); document.getElementById('ag').insertAdjacentHTML('beforeend', S.all.slice(from).map((it,k)=>tile(it,from+k,'all')).join('')); upd(); }; }; upd(); }
+    } else if(S.tab==='up'){ uploadTab(tc);
+    } else if(S.tab==='log'){
+      const r=await sb.from('activity').select('*, photos(filename)').eq('project_id',id).order('at',{ascending:false}).limit(300);
+      const L={open:'Klien membuka link',select:'Memilih',unselect:'Membatalkan',submit:'Submit pilihan',reopen:'Admin membuka kembali akses',status:'Status →'};
+      tc.innerHTML = (r.data||[]).length? `<table class="tbl"><tr><th>Waktu</th><th>Aktivitas</th></tr>${r.data.map(a=>`<tr><td style="white-space:nowrap">${esc(fmtDT(a.at))}</td><td>${esc(L[a.kind]||a.kind)} ${esc(a.photos?.filename||a.info||'')}</td></tr>`).join('')}</table>`:`<div class="empty">Belum ada aktivitas.</div>`;
+    } else {
+      tc.innerHTML=`<div class="card"><h2>Hapus project</h2><p class="mut">Menghapus project beserta semua foto dan data seleksinya. Tidak bisa dibatalkan.</p><button class="btn danger sm" id="dp">Hapus project ini</button></div>`;
+      document.getElementById('dp').onclick=async()=>{ if(!(await confirmBox('Hapus project?',`"${P.client_name}" dan semua fotonya akan dihapus permanen.`,'Hapus permanen'))) return;
+        const all=[]; for(let from=0;;from+=1000){ const r=await sb.from('photos').select('path_full,path_thumb').eq('project_id',id).range(from,from+999); (r.data||[]).forEach(x=>all.push(x.path_full,x.path_thumb)); if((r.data||[]).length<1000)break; }
+        for(let i=0;i<all.length;i+=100) await sb.storage.from('photos').remove(all.slice(i,i+100));
+        const {error}=await sb.from('projects').delete().eq('id',id); if(error) return toast(error.message); toast('Project dihapus'); location.hash='#/admin'; };
+    }
+    tc.querySelectorAll('.gal').forEach(g=>g.onclick=e=>{ const p=e.target.closest('.ph'); if(p) lbOpen(p.dataset.l==='sel'?S.sel:S.all, +p.dataset.i); });
+  }
+  function uploadTab(tc){
+    tc.innerHTML=`<div class="up" id="dr"><b>Pilih foto atau seret ke sini</b><div class="mut" style="margin-top:6px">Format JPG. Foto dikompres otomatis untuk galeri klien; nama file asli tetap tersimpan. Bisa ratusan foto sekaligus.</div><input type="file" id="fi" multiple accept="image/jpeg,image/png,image/webp" style="display:none"></div><div id="us"></div>`;
+    const dr=document.getElementById('dr'), fi=document.getElementById('fi'); dr.onclick=()=>fi.click(); fi.onchange=()=>start([...fi.files]);
+    dr.ondragover=e=>{e.preventDefault();dr.classList.add('drag')}; dr.ondragleave=()=>dr.classList.remove('drag'); dr.ondrop=e=>{e.preventDefault();dr.classList.remove('drag');start([...e.dataTransfer.files])};
+    async function start(files){
+      files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name)); if(!files.length) return;
+      const have=new Set(); for(let from=0;;from+=1000){ const r=await sb.from('photos').select('filename').eq('project_id',id).range(from,from+999); (r.data||[]).forEach(x=>have.add(x.filename)); if((r.data||[]).length<1000)break; }
+      const todo=files.filter(f=>!have.has(f.name)), skipped=files.length-todo.length; let done=0, fail=[]; const us=document.getElementById('us');
+      const paint=()=>{ us.innerHTML=`<div class="prog"><i style="width:${todo.length?done/todo.length*100:100}%"></i></div><div class="mut">Terupload ${done}/${todo.length}${skipped?` · ${skipped} dilewati (nama sudah ada)`:''}${fail.length?` · <span class="err">${fail.length} gagal</span>`:''}</div>${fail.length?`<div class="err" style="font-size:12px;margin-top:6px">${fail.slice(0,20).map(esc).join('<br>')}</div>`:''}`; }; paint();
+      let idx=0; const worker=async()=>{ while(idx<todo.length){ const f=todo[idx++]; try{ await uploadOne(f); }catch(e){ fail.push(f.name+': '+(e.message||e)); } done++; paint(); } };
+      window.onbeforeunload=()=>'Upload sedang berjalan'; await Promise.all([worker(),worker(),worker()]); window.onbeforeunload=null;
+      toast(`Upload selesai: ${done-fail.length} berhasil`); await loadP(); S.all=[]; S.allDone=false; draw(); S.tab='up'; draw();
+    }
+  }
+  async function resize(bmp,max,q){ const s=Math.min(1,max/Math.max(bmp.width,bmp.height)); const w=Math.round(bmp.width*s), h=Math.round(bmp.height*s); const c=document.createElement('canvas'); c.width=w;c.height=h; c.getContext('2d').drawImage(bmp,0,0,w,h); const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q)); c.width=c.height=0; if(!blob) throw new Error('gagal kompres'); return {blob,w,h}; }
+  async function uploadOne(f){
+    let bmp; try{ bmp=await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){ throw new Error('format tidak didukung'); }
+    const full=await resize(bmp,2400,.86), th=await resize(bmp,720,.8); bmp.close&&bmp.close();
+    const u=crypto.randomUUID(), pf=`${id}/${u}.jpg`, pt=`${id}/${u}_t.jpg`;
+    let r=await sb.storage.from('photos').upload(pf,full.blob,{contentType:'image/jpeg',cacheControl:'31536000'}); if(r.error) throw r.error;
+    r=await sb.storage.from('photos').upload(pt,th.blob,{contentType:'image/jpeg',cacheControl:'31536000'}); if(r.error){ await sb.storage.from('photos').remove([pf]); throw r.error; }
+    const ins=await sb.from('photos').insert({project_id:id,filename:f.name,path_full:pf,path_thumb:pt,w:full.w,h:full.h}); if(ins.error){ await sb.storage.from('photos').remove([pf,pt]); throw ins.error; }
+  }
+  function lbOpen(list,i){ let k=i; document.body.style.overflow='hidden';
+    const R=()=>{ const it=list[k]; document.getElementById('lbHost').innerHTML=`<div class="lb"><div class="bar2"><span>${esc(it.filename)} · ${k+1}/${list.length}</span><button class="xbtn" id="lbx">×</button></div><div class="stage"><img src="${imgUrl(it.path_full)}"><button class="nav l" id="lbp">‹</button><button class="nav r" id="lbn">›</button></div><div class="foot">${S.selIds.has(it.id)?'<span class="pill submitted">Dipilih klien</span>':''}</div></div>`;
+      document.getElementById('lbx').onclick=close; document.getElementById('lbp').onclick=()=>go(-1); document.getElementById('lbn').onclick=()=>go(1); };
+    const close=()=>{document.getElementById('lbHost').innerHTML='';document.body.style.overflow='';document.removeEventListener('keydown',kd)}; const go=d=>{const n=k+d; if(n<0||n>=list.length)return; k=n; R();};
+    const kd=e=>{ if(e.key==='Escape')close(); else if(e.key==='ArrowRight')go(1); else if(e.key==='ArrowLeft')go(-1); }; document.addEventListener('keydown',kd); R(); }
+  if(await loadP()){ if(S.sel.length===0) S.tab = S.total? 'all':'up'; draw(); }
+}
+
+async function adminBookings(){
+  $app.innerHTML = adminTop('b') + `<div class="empty"><span class="spin"></span></div></div>`; bindTop();
+  const r=await sb.from('bookings').select('*').order('created_at',{ascending:false});
+  const BS=['baru','diproses','selesai','batal'];
+  $app.innerHTML = adminTop('b') + `<h1 style="margin:6px 0 20px">Booking masuk</h1>${(r.data||[]).length?`<div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>Masuk</th><th>Klien</th><th>Layanan / acara</th><th>Status</th><th></th></tr>${r.data.map(b=>`<tr><td style="white-space:nowrap">${esc(fmtDT(b.created_at))}</td><td><b>${esc(b.name)}</b><br><a href="https://wa.me/${esc(String(b.whatsapp).replace(/\D/g,'').replace(/^0/,'62'))}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a></td><td>${esc(b.service||'')}<br><span class="mut">${esc(fmtDate(b.event_date))} ${esc(b.location||'')}</span>${b.notes?`<br><span class="mut">${esc(b.notes)}</span>`:''}</td><td><select data-b="${b.id}" style="width:auto">${BS.map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn alt sm" data-mk="${b.id}">Buat project</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada booking.</div>'}</div>`;
+  bindTop(); const map=Object.fromEntries((r.data||[]).map(b=>[b.id,b]));
+  $app.onchange=async e=>{ const id=e.target.dataset.b; if(id){ await sb.from('bookings').update({status:e.target.value}).eq('id',id); toast('Status booking diubah'); } };
+  $app.onclick=e=>{ const id=e.target.dataset.mk; if(id){ const b=map[id]; newProjectModal({client:b.name,event:b.service||'',date:b.event_date||''}); } };
+  cleanup=()=>{ $app.onchange=null; $app.onclick=null; };
+}
+route();
+</script>
+</body>
+</html>
