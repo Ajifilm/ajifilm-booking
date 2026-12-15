@@ -160,6 +160,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const STATUS = {waiting:'Waiting for Selection', in_progress:'Selection in Progress', submitted:'Selection Submitted', editing:'Editing in Progress', completed:'Completed'};
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.600 0 5.700 3.700 4.200 7.200C19.500 16.400 12 21 12 21z" stroke-linejoin="round"/></svg>';
 const TOPT = ph => '<option value="">'+ph+'</option>'+Array.from({length:36},(_,i)=>{const m=360+i*30,h=String(Math.floor(m/60)).padStart(2,'0'),mm=String(m%60).padStart(2,'0');return `<option value="${h}:${mm}">${h}.${mm}</option>`;}).join('');
+const LOK_UNI = ['Universitas Riau (UNRI)','Universitas Islam Riau (UIR)','UIN Suska Riau','Politeknik Caltex Riau (PCR)','Universitas Lancang Kuning (Unilak)','Universitas Muhammadiyah Riau (UMRI)','Universitas Abdurrab','Universitas Hang Tuah Pekanbaru'];
 const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>BOOKING · EDITING</small></a>';
 let sb = null;
 function toast(msg, ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
@@ -203,7 +204,7 @@ function bookingView(){
   <div id="endw" style="display:none"><label>Jam selesai</label><select name="end">${TOPT('Pilih jam')}</select></div>
   <div id="endi" class="mut" style="font-size:13px;margin-top:6px"></div>
   <div id="tot" style="display:none;margin-top:14px;background:#f4efe8;border-radius:12px;padding:12px 14px"></div>
-  <label>Lokasi acara</label><input name="loc" maxlength="200" placeholder="Nama gedung, kampus, atau alamat">
+  <label>Lokasi foto</label><select id="uniSel" style="display:none;margin-bottom:8px"></select><input name="loc" maxlength="200" placeholder="Nama gedung, kampus, atau alamat">
   <label>Catatan <span style="font-weight:400;color:var(--mut)">(opsional)</span></label><textarea name="notes" rows="3" maxlength="1000" placeholder="Konsep, tema warna, permintaan khusus, dan lainnya"></textarea>
   <button class="btn full" style="margin-top:22px">Kirim Booking Sekarang</button><div id="bmsg" class="err" style="margin-top:10px"></div></form>
   <p class="mut" style="text-align:center;font-size:12px;margin:30px 0">Ajifilm Production · Pekanbaru</p></div>`;
@@ -214,6 +215,7 @@ function bookingView(){
     document.getElementById('plBody').innerHTML=(PLIMG[c]||[]).map(u=>`<img src="${u}" alt="Pricelist ${esc(c)}" loading="lazy" style="width:100%;border-radius:14px;margin-bottom:10px;display:block" onerror="this.remove()">`).join('')
       + PK.filter(p=>cat(p.grp)===c&&p.price).map(p=>`<div class="card" style="margin-bottom:10px;position:relative${p.badge?';border:1.5px solid var(--acc)':''}">${p.badge||(p.normal_price>p.price)?`<div style="display:flex;gap:6px;margin-bottom:8px">${p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}${p.normal_price>p.price?`<span class="pbadge disc">Hemat ${Math.round((1-p.price/p.normal_price)*100)}%</span><span class="pbadge promo">Promo Terbatas</span>`:''}</div>`:''}<div class="row"><b class="grow" style="font-size:16px">${esc(p.name)}</b><span style="text-align:right">${p.normal_price>p.price?`<s class="mut" style="font-size:13px;display:block">${fmtRp(p.normal_price)}</s>`:''}<b style="color:var(--acc)">${p.tier_prices?'mulai ':''}${fmtRp(p.price)}</b></span></div><ul style="margin:8px 0 10px;padding-left:18px;color:var(--mut);font-size:14px">${(p.features||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.extra_hour_price?`<div class="mut" style="font-size:13px">Jam tambahan +${fmtRp(p.extra_hour_price)}/jam</div>`:''}${(p.addons||[]).map(a=>`<div class="mut" style="font-size:13px">${esc(a.name)} +${fmtRp(a.price)}</div>`).join('')}<button type="button" class="btn sm" data-pick="${esc(p.name)}" style="margin-top:10px">Pilih paket ini</button></div>`).join('')
       + `<div class="mut" style="font-size:13px;text-align:center;margin-top:6px">Harga belum termasuk transport${PK.some(p=>cat(p.grp)===c&&p.night_price)?' · Sesi malam (mulai 18.00 - 24.00) +Rp75.000':''} · ${dpTxt(c)}</div>`; };
+  document.getElementById('uniSel').onchange=e=>{ const v=e.target.value; f0.loc.value=(v&&v!=='_')?v:''; if(v==='_') f0.loc.focus(); };
   document.getElementById('plBtn').onclick=()=>{ const el=document.getElementById('pl'); el.style.display=el.style.display==='none'?'':'none'; };
   document.getElementById('plTabs').onclick=e=>{ const c=e.target.dataset.c; if(c) plRender(c); };
   document.getElementById('plBody').onclick=e=>{ const n=e.target.dataset.pick; if(!n) return; f0.pkg.value=n; calc(); document.getElementById('pl').style.display='none'; f0.pkg.scrollIntoView({behavior:'smooth',block:'center'}); };
@@ -222,6 +224,7 @@ function bookingView(){
     f0.pkg.innerHTML='<option value="">Pilih paket</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${PK.filter(p=>p.grp===g).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}${p.price?' · '+(p.tier_prices?'mulai ':'')+fmtRp(p.price):''}</option>`).join('')}</optgroup>`).join(''); });
   const hm=s=>{const a=String(s).split(':').map(Number);return a[0]*60+(a[1]||0)}, fT=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+'.'+String(x%60).padStart(2,'0')};
   const calc=()=>{ const p=PK.find(x=>x.name===f0.pkg.value), tot=document.getElementById('tot'), st=f0.start.value;
+    const us=document.getElementById('uniSel'), isG=!!(p&&p.grp==='Graduation'); if(us&&(us.style.display==='none')===isG){ us.style.display=isG?'':'none'; if(isG&&!us.options.length) us.innerHTML='<option value="">Pilih kampus</option>'+LOK_UNI.map(u=>`<option>${u}</option>`).join('')+'<option value="_">Lokasi lain (tulis di bawah)</option>'; f0.loc.placeholder=isG?'Atau tulis lokasi lain':'Nama gedung, kampus, atau alamat'; }
     document.getElementById('pp').style.display=p&&p.base_persons?'':'none';
     if(f0.dataset.pk!==(p?p.name:'')){ f0.dataset.pk=p?p.name:'';
       document.getElementById('feat').innerHTML=p&&p.features?`<ul style="margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:13px">${p.features.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
