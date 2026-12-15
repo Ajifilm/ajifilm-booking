@@ -171,7 +171,7 @@ function bookingView(){
     if(!p){ tot.style.display='none'; return; } tot.style.display='block';
     if(!p.price){ tot.innerHTML='Harga akan dikonfirmasi admin Ajifilm lewat WhatsApp.'; return; }
     const n=+f0.persons.value||0, total=p.price+(p.base_persons?Math.max(n-p.base_persons,0)*p.extra_person_price:0)+(f0.night.checked&&p.night_price?p.night_price:0);
-    tot.innerHTML=`<b style="font-size:20px">${fmtRp(total)}</b><div class="mut" style="font-size:13px">${p.edits?p.edits+' foto edit · ':''}belum termasuk transport</div>`; };
+    tot.innerHTML=`<b style="font-size:20px">${fmtRp(total)}</b><div class="mut" style="font-size:13px">${p.edits?p.edits+' foto edit · ':''}belum termasuk transport</div><div style="font-size:13px;margin-top:6px">DP Rp200.000 untuk mengunci jadwal</div>`; };
   f0.addEventListener('change',calc); f0.addEventListener('input',calc);
   document.getElementById('bf').onsubmit = async e => {
     e.preventDefault(); const f=e.target, b=f.querySelector('button'); b.disabled=true;
