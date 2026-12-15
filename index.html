@@ -129,6 +129,8 @@ h1{font-weight:700;letter-spacing:-.02em}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 #bf label{font-size:13.5px;font-weight:600;color:#4a3b31}
 #bf input,#bf select,#bf textarea{font-size:15px}
+select{-webkit-appearance:none;appearance:none;min-height:50px;padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a5a3b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+input[type=date],input[type=time]{min-height:50px}
 @media(max-width:700px){.hero h1{font-size:26px}}
 .pbadge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff}
 .pbadge.disc{background:#b5473a}
@@ -157,6 +159,7 @@ const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS = {waiting:'Waiting for Selection', in_progress:'Selection in Progress', submitted:'Selection Submitted', editing:'Editing in Progress', completed:'Completed'};
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.600 0 5.700 3.700 4.200 7.200C19.500 16.400 12 21 12 21z" stroke-linejoin="round"/></svg>';
+const TOPT = ph => '<option value="">'+ph+'</option>'+Array.from({length:36},(_,i)=>{const m=360+i*30,h=String(Math.floor(m/60)).padStart(2,'0'),mm=String(m%60).padStart(2,'0');return `<option value="${h}:${mm}">${h}.${mm}</option>`;}).join('');
 const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>BOOKING · EDITING</small></a>';
 let sb = null;
 function toast(msg, ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
@@ -196,8 +199,8 @@ function bookingView(){
   <div id="xw" style="display:none"><label>Jam tambahan</label><select name="xh"></select></div>
   <div id="adw"></div>
   <div id="pp" style="display:none"><label>Jumlah wisudawan (min. 3)</label><input name="persons" type="number" min="3" max="50" value="3"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Tanggal acara</label><input name="date" type="date"></div><div><label>Jam mulai</label><input name="start" type="time" step="900"></div></div>
-  <div id="endw" style="display:none"><label>Jam selesai</label><input name="end" type="time" step="900"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Tanggal acara</label><input name="date" type="date"></div><div><label>Jam mulai</label><select name="start">${TOPT('Pilih jam')}</select></div></div>
+  <div id="endw" style="display:none"><label>Jam selesai</label><select name="end">${TOPT('Pilih jam')}</select></div>
   <div id="endi" class="mut" style="font-size:13px;margin-top:6px"></div>
   <div id="tot" style="display:none;margin-top:14px;background:#f4efe8;border-radius:12px;padding:12px 14px"></div>
   <label>Lokasi acara</label><input name="loc" maxlength="200" placeholder="Nama gedung, kampus, atau alamat">
