@@ -161,9 +161,9 @@ function bookingView(){
   <p class="mut" style="text-align:center;font-size:12px;margin:30px 0">Ajifilm Production · Pekanbaru</p></div>`;
   document.getElementById('bf').onsubmit = async e => {
     e.preventDefault(); const f=e.target, b=f.querySelector('button'); b.disabled=true;
-    const {error} = await sb.rpc('create_booking',{p_name:f.name.value,p_whatsapp:f.wa.value,p_service:f.service.value,p_date:f.date.value||null,p_location:f.loc.value,p_notes:f.notes.value});
-    if(error){ b.disabled=false; return document.getElementById('bmsg').textContent='Gagal mengirim. Periksa data atau coba lagi.'; }
-    const txt = encodeURIComponent(`Halo Ajifilm, saya ${f.name.value} baru mengisi booking (${f.service.value}${f.date.value?', '+fmtDate(f.date.value):''}).`);
+    const {error} = await sb.rpc('create_booking',{p_name:f.elements['name'].value,p_whatsapp:f.wa.value,p_service:f.service.value,p_date:f.date.value||null,p_location:f.loc.value,p_notes:f.notes.value});
+    if(error){ b.disabled=false; return document.getElementById('bmsg').textContent='Gagal mengirim: '+(error.message||error.code||'koneksi bermasalah')+'. Coba lagi atau hubungi WhatsApp Ajifilm.'; }
+    const txt = encodeURIComponent(`Halo Ajifilm, saya ${f.elements['name'].value} baru mengisi booking (${f.service.value}${f.date.value?', '+fmtDate(f.date.value):''}).`);
     $app.innerHTML = `<div class="wrap narrow"><div class="top">${LOGO}</div><div class="hero"><h1>Terima kasih</h1><p class="mut">Booking Anda sudah kami terima. Kami akan menghubungi Anda segera.</p><a class="btn" href="https://wa.me/${AJF.WA_NUMBER}?text=${txt}">Chat WhatsApp Ajifilm</a></div></div>`;
   };
 }
