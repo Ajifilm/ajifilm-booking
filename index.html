@@ -14,7 +14,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
 .logo{font-weight:300;letter-spacing:.42em;font-size:20px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .logo b{font-weight:700}
-.logo small{display:block;font-size:9px;letter-spacing:.5em;font-weight:500;color:var(--mut);margin-top:3px}
+.logo small{display:block;font-size:9px;letter-spacing:.2em;font-weight:500;color:var(--mut);margin-top:3px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 .narrow{max-width:560px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:12px}
@@ -161,7 +161,7 @@ const STATUS = {waiting:'Waiting for Selection', in_progress:'Selection in Progr
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.600 0 5.700 3.700 4.200 7.200C19.500 16.400 12 21 12 21z" stroke-linejoin="round"/></svg>';
 const TOPT = ph => '<option value="">'+ph+'</option>'+Array.from({length:36},(_,i)=>{const m=360+i*30,h=String(Math.floor(m/60)).padStart(2,'0'),mm=String(m%60).padStart(2,'0');return `<option value="${h}:${mm}">${h}.${mm}</option>`;}).join('');
 const LOK_UNI = ['Universitas Riau (UNRI)','Universitas Islam Riau (UIR)','UIN Suska Riau','Politeknik Caltex Riau (PCR)','Universitas Lancang Kuning (Unilak)','Universitas Muhammadiyah Riau (UMRI)','Universitas Abdurrab','Universitas Hang Tuah Pekanbaru'];
-const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>BOOKING · EDITING</small></a>';
+const LOGO = '<a class="logo" href="#/">AJI<b>FILM</b><small>Photography and Videography Services</small></a>';
 let sb = null;
 function toast(msg, ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
 function confirmBox(title, text, okLabel='Ya, lanjut'){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="card"><h2>${esc(title)}</h2><p class="mut">${esc(text)}</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn alt sm" data-x="0">Batal</button><button class="btn sm" data-x="1">${esc(okLabel)}</button></div></div>`; m.onclick=e=>{const x=e.target.dataset.x; if(x!==undefined||e.target===m){m.remove();res(x==='1');}}; document.body.appendChild(m);}); }
