@@ -520,6 +520,7 @@ route();
     btn.style.cssText='position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff40;background:linear-gradient(135deg,#3b2a22,#7a5236);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 20px #0003';
     btn.addEventListener('click',e=>{ e.stopPropagation(); if(playing){ localStorage.setItem(KEY,'0'); stopMusic(); } else { localStorage.setItem(KEY,'1'); startMusic(); } });
     document.body.appendChild(btn); ui();
+    const warm=()=>{ try{ init(); }catch(e){} }; if(window.requestIdleCallback) requestIdleCallback(warm,{timeout:2000}); else setTimeout(warm,800);
     document.addEventListener('pointerdown',e=>{ const el=e.target.closest('button,a,.btn,select,.heart,.chips button,input[type=checkbox],[data-click]'); if(el&&el!==btn) click(); startMusic(); },{capture:true,passive:true});
     document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend(); else if(playing) ctx.resume(); });
   }
